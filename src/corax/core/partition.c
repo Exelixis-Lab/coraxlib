@@ -23,8 +23,6 @@
 
 __thread corax_hardware_t corax_hardware = {0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
 
-static void dealloc_partition_data(corax_partition_t *partition);
-
 static void dealloc_partition_data(corax_partition_t *partition)
 {
   unsigned int i;
@@ -36,7 +34,6 @@ static void dealloc_partition_data(corax_partition_t *partition)
   free(partition->eigen_decomp_valid);
   if (partition->prop_invar) free(partition->prop_invar);
   if (partition->invariant) free(partition->invariant);
-  if (!partition->pattern_weights) free(partition->pattern_weights);
 
   if (partition->scale_buffer)
     for (i = 0; i < partition->scale_buffers; ++i)
@@ -97,6 +94,7 @@ static void dealloc_partition_data(corax_partition_t *partition)
   free(partition->frequencies);
 
   if (partition->pattern_weights) free(partition->pattern_weights);
+  if (partition->fp_weights) free(partition->fp_weights);
 
   if (partition->repeats)
   {
@@ -465,6 +463,7 @@ CORAX_EXPORT corax_partition_t *
   partition->prop_invar      = NULL;
   partition->invariant       = NULL;
   partition->pattern_weights = NULL;
+  partition->fp_weights      = NULL;
 
   partition->eigenvecs     = NULL;
   partition->inv_eigenvecs = NULL;
@@ -770,7 +769,7 @@ CORAX_EXPORT corax_partition_t *
     return CORAX_FAILURE;
   }
 
-  /* site weights */
+  /* pattern weights (integer) */
   partition->pattern_weights =
       (unsigned int *)malloc(sites_alloc * sizeof(unsigned int));
   if (!partition->pattern_weights)
@@ -784,6 +783,21 @@ CORAX_EXPORT corax_partition_t *
   for (i = 0; i < partition->sites; ++i) partition->pattern_weights[i] = 1;
   /* additional positions if asc_bias is set are initialized to zero */
   for (i = sites; i < sites_alloc; ++i) partition->pattern_weights[i] = 0;
+
+  /* site weights (double) */
+  partition->fp_weights =
+      (double *)malloc(sites_alloc * sizeof(double));
+  if (!partition->fp_weights)
+  {
+    dealloc_partition_data(partition);
+    corax_set_error(
+        CORAX_ERROR_MEM_ALLOC,
+        "Unable to allocate enough memory for fp weights.");
+    return CORAX_FAILURE;
+  }
+  for (i = 0; i < partition->sites; ++i) partition->fp_weights[i] = 1.0;
+  /* additional positions if asc_bias is set are initialized to zero */
+  for (i = sites; i < sites_alloc; ++i) partition->fp_weights[i] = 0.0;
 
   /* scale_buffer */
   partition->scale_buffer =
@@ -1099,6 +1113,21 @@ CORAX_EXPORT void corax_set_pattern_weights(corax_partition_t * partition,
   partition->pattern_weight_sum = 0;
   for (i = 0; i < partition->sites; ++i)
     partition->pattern_weight_sum += pattern_weights[i];
+  if (partition->fp_weights)
+  {
+    /* copy pattern_weights to fp_weights, incl. ASC bias per-state weights */
+    unsigned int sites_alloc = partition->sites + partition->asc_additional_sites;
+    for (i = 0; i < sites_alloc; ++i)
+      partition->fp_weights[i] = (double)pattern_weights[i];
+  }
+}
+
+CORAX_EXPORT void corax_set_fp_weights(corax_partition_t * partition,
+                                            const double *fp_weights)
+{
+  memcpy(partition->fp_weights,
+         fp_weights,
+         sizeof(double) * partition->sites);
 }
 
 CORAX_EXPORT void corax_set_frequencies(corax_partition_t *partition,
@@ -1207,6 +1236,13 @@ CORAX_EXPORT void corax_set_asc_state_weights(corax_partition_t * partition,
   memcpy(partition->pattern_weights + partition->sites,
          state_weights,
          sizeof(unsigned int) * partition->states);
+
+  if (partition->fp_weights)
+  {
+    /* copy ASC pattern_weights to fp_weights */
+    for (unsigned int i = 0; i < partition->states; ++i)
+      partition->fp_weights[partition->sites + i] = (double)state_weights[i];
+  }
 }
 
 CORAX_EXPORT void corax_fill_parent_scaler(unsigned int        scaler_size,

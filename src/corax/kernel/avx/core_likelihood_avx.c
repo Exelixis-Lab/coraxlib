@@ -30,7 +30,7 @@ corax_core_root_loglikelihood_avx(unsigned int         states,
                                   const unsigned int * scaler,
                                   const double *const *frequencies,
                                   const double *       rate_weights,
-                                  const unsigned int * pattern_weights,
+                                  const double *       site_weights,
                                   const double *       invar_proportion,
                                   const int *          invar_indices,
                                   const unsigned int * freqs_indices,
@@ -98,7 +98,7 @@ corax_core_root_loglikelihood_avx(unsigned int         states,
     term = log(term);
     if (scaler && scaler[i]) term += scaler[i] * log(CORAX_SCALE_THRESHOLD);
 
-    term *= pattern_weights[i];
+    term *= site_weights[i];
 
     /* store per-site log-likelihood */
     if (persite_lnl) persite_lnl[i] = term;
@@ -117,7 +117,7 @@ corax_core_root_loglikelihood_repeats_avx(unsigned int         states,
                                           const unsigned int * scaler,
                                           const double *const *frequencies,
                                           const double *       rate_weights,
-                                          const unsigned int * pattern_weights,
+                                          const double *       site_weights,
                                           const double *       invar_proportion,
                                           const int *          invar_indices,
                                           const unsigned int * freqs_indices,
@@ -188,7 +188,7 @@ corax_core_root_loglikelihood_repeats_avx(unsigned int         states,
     term = log(term);
     if (scaler && scaler[id]) term += scaler[id] * log(CORAX_SCALE_THRESHOLD);
 
-    term *= pattern_weights[i];
+    term *= site_weights[i];
 
     /* store per-site log-likelihood */
     if (persite_lnl) persite_lnl[i] = term;
@@ -206,7 +206,7 @@ corax_core_root_loglikelihood_4x4_avx(unsigned int         sites,
                                       const unsigned int * scaler,
                                       const double *const *frequencies,
                                       const double *       rate_weights,
-                                      const unsigned int * pattern_weights,
+                                      const double *       site_weights,
                                       const double *       invar_proportion,
                                       const int *          invar_indices,
                                       const unsigned int * freqs_indices,
@@ -264,7 +264,7 @@ corax_core_root_loglikelihood_4x4_avx(unsigned int         sites,
     term = log(term);
     if (scaler && scaler[i]) term += scaler[i] * log(CORAX_SCALE_THRESHOLD);
 
-    term *= pattern_weights[i];
+    term *= site_weights[i];
 
     /* store per-site log-likelihood */
     if (persite_lnl) persite_lnl[i] = term;
@@ -284,7 +284,7 @@ corax_core_edge_loglikelihood_ti_4x4_avx(unsigned int         sites,
                                          const double *       pmatrix,
                                          const double *const *frequencies,
                                          const double *       rate_weights,
-                                         const unsigned int * pattern_weights,
+                                         const double *       site_weights,
                                          const double *       invar_proportion,
                                          const int *          invar_indices,
                                          const unsigned int * freqs_indices,
@@ -509,7 +509,7 @@ corax_core_edge_loglikelihood_ti_4x4_avx(unsigned int         sites,
       site_lk = log(terma + terminv);
     }
 
-    site_lk *= pattern_weights[n];
+    site_lk *= site_weights[n];
 
     /* store per-site log-likelihood */
     if (persite_lnl) persite_lnl[n] = site_lk;
@@ -535,7 +535,7 @@ corax_core_edge_loglikelihood_ti_20x20_avx(unsigned int         sites,
                                            const double *       pmatrix,
                                            const double *const *frequencies,
                                            const double *       rate_weights,
-                                           const unsigned int * pattern_weights,
+                                           const double *      site_weights,
                                            const double *      invar_proportion,
                                            const int *         invar_indices,
                                            const unsigned int *freqs_indices,
@@ -758,7 +758,7 @@ corax_core_edge_loglikelihood_ti_20x20_avx(unsigned int         sites,
       site_lk = log(terma + terminv);
     }
 
-    site_lk *= pattern_weights[n];
+    site_lk *= site_weights[n];
 
     /* store per-site log-likelihood */
     if (persite_lnl) persite_lnl[n] = site_lk;
@@ -783,7 +783,7 @@ double corax_core_edge_loglikelihood_ti_avx(unsigned int         states,
                                             const double *       pmatrix,
                                             const double *const *frequencies,
                                             const double *       rate_weights,
-                                            const unsigned int *pattern_weights,
+                                            const double *       site_weights,
                                             const double *invar_proportion,
                                             const int *   invar_indices,
                                             const unsigned int *freqs_indices,
@@ -1012,7 +1012,7 @@ double corax_core_edge_loglikelihood_ti_avx(unsigned int         states,
       site_lk = log(terma + terminv);
     }
 
-    site_lk *= pattern_weights[n];
+    site_lk *= site_weights[n];
 
     /* store per-site log-likelihood */
     if (persite_lnl) persite_lnl[n] = site_lk;
@@ -1038,7 +1038,7 @@ double corax_core_edge_loglikelihood_repeats_generic_avx(
     const double *       pmatrix,
     const double *const *frequencies,
     const double *       rate_weights,
-    const unsigned int * pattern_weights,
+    const double *       site_weights,
     const double *       invar_proportion,
     const int *          invar_indices,
     const unsigned int * freqs_indices,
@@ -1270,7 +1270,7 @@ double corax_core_edge_loglikelihood_repeats_generic_avx(
       site_lk = log(terma + terminv);
     }
 
-    site_lk *= pattern_weights[n];
+    site_lk *= site_weights[n];
 
     /* store per-site log-likelihood */
     if (persite_lnl) persite_lnl[n] = site_lk;
@@ -1294,7 +1294,7 @@ double corax_core_edge_loglikelihood_ii_avx(unsigned int         states,
                                             const double *       pmatrix,
                                             const double *const *frequencies,
                                             const double *       rate_weights,
-                                            const unsigned int *pattern_weights,
+                                            const double *       site_weights,
                                             const double *invar_proportion,
                                             const int *   invar_indices,
                                             const unsigned int *freqs_indices,
@@ -1518,7 +1518,7 @@ double corax_core_edge_loglikelihood_ii_avx(unsigned int         states,
       site_lk = log(terma + terminv);
     }
 
-    site_lk *= pattern_weights[n];
+    site_lk *= site_weights[n];
 
     /* store per-site log-likelihood */
     if (persite_lnl) persite_lnl[n] = site_lk;
@@ -1542,7 +1542,7 @@ corax_core_edge_loglikelihood_ii_4x4_avx(unsigned int         sites,
                                          const double *      const  pmatrix,
                                          const double *const *frequencies,
                                          const double *       rate_weights,
-                                         const unsigned int * pattern_weights,
+                                         const double *       site_weights,
                                          const double *       invar_proportion,
                                          const int *          invar_indices,
                                          const unsigned int * freqs_indices,
@@ -1738,7 +1738,7 @@ corax_core_edge_loglikelihood_ii_4x4_avx(unsigned int         sites,
       site_lk = log(terma + terminv);
     }
 
-    site_lk *= pattern_weights[n];
+    site_lk *= site_weights[n];
 
     /* store per-site log-likelihood */
     if (persite_lnl) persite_lnl[n] = site_lk;
@@ -1764,7 +1764,7 @@ double corax_core_edge_loglikelihood_repeats_4x4_avx(
     const double *       pmatrix,
     const double *const *frequencies,
     const double *       rate_weights,
-    const unsigned int * pattern_weights,
+    const double *       site_weights,
     const double *       invar_proportion,
     const int *          invar_indices,
     const unsigned int * freqs_indices,
@@ -1968,7 +1968,7 @@ double corax_core_edge_loglikelihood_repeats_4x4_avx(
       site_lk = log(terma + terminv);
     }
 
-    site_lk *= pattern_weights[n];
+    site_lk *= site_weights[n];
 
     /* store per-site log-likelihood */
     if (persite_lnl) persite_lnl[n] = site_lk;
@@ -1994,7 +1994,7 @@ double corax_core_edge_loglikelihood_repeatsbclv_4x4_avx(
     const double *       pmatrix,
     const double *const *frequencies,
     const double *       rate_weights,
-    const unsigned int * pattern_weights,
+    const double *       site_weights,
     const double *       invar_proportion,
     const int *          invar_indices,
     const unsigned int * freqs_indices,
@@ -2208,7 +2208,7 @@ double corax_core_edge_loglikelihood_repeatsbclv_4x4_avx(
       site_lk = log(terma + terminv);
     }
 
-    site_lk *= pattern_weights[n];
+    site_lk *= site_weights[n];
 
     /* store per-site log-likelihood */
     if (persite_lnl) persite_lnl[n] = site_lk;

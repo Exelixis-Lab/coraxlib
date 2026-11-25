@@ -179,7 +179,19 @@ typedef struct corax_partition
   double **      frequencies;
   double *       prop_invar;
   int *          invariant;
+
+  /**
+   *  Integer pattern weights typically obtained via MSA pattern compression or classical bootstrapping.
+   *  Values in this array are NOT used to in the likelihood kernels -> do not modify it manually!
+   *  Instead, use `corax_set_pattern_weights()` function that will automatically update
+   *  `fp_weights` array (see below  accordingly.
+   */
   unsigned int * pattern_weights;
+
+  /**
+   * Floating-point site weights used by likelihood kernels.
+   */
+  double *       fp_weights;
 
   int *    eigen_decomp_valid;
   double **eigenvecs;
@@ -329,6 +341,8 @@ extern "C"
 
   /**
    * Sets the pattern weights for a partition.
+   * This function updates both `pattern_weights` and `fp_weights` arrays,
+   * overriding existing values!
    *
    * @param partition The partition to set the weights on.
    *
@@ -338,9 +352,23 @@ extern "C"
    *
    * @ingroup corax_partition_t
    */
-  CORAX_EXPORT void
-  corax_set_pattern_weights(corax_partition_t * partition,
-                            const unsigned int *pattern_weights);
+  CORAX_EXPORT void  corax_set_pattern_weights(corax_partition_t * partition,
+                                               const unsigned int *pattern_weights);
+
+  /**
+   * Sets the floating-point site weights for a partition.
+   * This function updates `fp_weights` array only, overriding existing values.
+   * Existing values in `pattern_weights` (if any) will be ignored by
+   * likelihood computation!
+   *
+   * @param partition The partition to set the weights on.
+   *
+   * @param fp_weights The array of site weights.
+   *
+   * @ingroup corax_partition_t
+   */
+  CORAX_EXPORT void corax_set_fp_weights(corax_partition_t * partition,
+                                         const double *fp_weights);
 
   /**
    * Sets a substitution matrix for a partition.
@@ -394,9 +422,8 @@ extern "C"
   CORAX_EXPORT int corax_set_asc_bias_type(corax_partition_t *partition,
                                            int                asc_bias_type);
 
-  CORAX_EXPORT void
-  corax_set_asc_state_weights(corax_partition_t * partition,
-                              const unsigned int *state_weights);
+  CORAX_EXPORT void corax_set_asc_state_weights(corax_partition_t * partition,
+                                                const unsigned int *state_weights);
 
   CORAX_EXPORT void corax_fill_parent_scaler(unsigned int        scaler_size,
                                              unsigned int *      parent_scaler,
