@@ -63,7 +63,7 @@ static double root_loglikelihood_asc_bias(corax_partition_t * partition,
   unsigned int  states        = partition->states;
   unsigned int  states_padded = partition->states_padded;
   unsigned int  scale_factors;
-  double *      pattern_weights = partition->fp_weights;
+  double *      site_weights = partition->fp_weights;
   double *      rate_weights    = partition->rate_weights;
 
   double       logl_correction = 0;
@@ -89,11 +89,11 @@ static double root_loglikelihood_asc_bias(corax_partition_t * partition,
     /* count number of scaling factors to acount for */
     scale_factors = scaler ? scaler[sites + i] : 0;
 
-    sum_w_inv += pattern_weights[sites + i];
+    sum_w_inv += site_weights[sites + i];
     if (asc_bias_type == CORAX_ATTRIB_AB_STAMATAKIS)
     {
       /* 2a. site_lk is the lnl weighted by the number of occurences */
-      site_lk = log(term) * pattern_weights[sites + i];
+      site_lk = log(term) * site_weights[sites + i];
       if (scale_factors) site_lk += scale_factors * log(CORAX_SCALE_THRESHOLD);
     }
     else
@@ -225,7 +225,7 @@ static double edge_loglikelihood_asc_bias_ti(corax_partition_t *partition,
   unsigned int  states        = partition->states;
   unsigned int  states_padded = partition->states_padded;
   unsigned int  scale_factors;
-  double *      pattern_weights = partition->fp_weights;
+  double *      site_weights = partition->fp_weights;
   double *      rate_weights    = partition->rate_weights;
 
   double       logl_correction = 0;
@@ -234,7 +234,7 @@ static double edge_loglikelihood_asc_bias_ti(corax_partition_t *partition,
 
   /* point clvp to state sites */
   clvp += partition->sites * partition->rate_cats * partition->states_padded;
-  pattern_weights += partition->sites;
+  site_weights += partition->sites;
   if (parent_scaler) parent_scaler += partition->sites;
 
   /* 1. compute per-site logl for each state */
@@ -259,11 +259,11 @@ static double edge_loglikelihood_asc_bias_ti(corax_partition_t *partition,
     /* count number of scaling factors to acount for */
     scale_factors = (parent_scaler) ? parent_scaler[n] : 0;
 
-    sum_w_inv += pattern_weights[n];
+    sum_w_inv += site_weights[n];
     if (asc_bias_type == CORAX_ATTRIB_AB_STAMATAKIS)
     {
       /* 2a. site_lk is the lnl weighted by the number of occurences */
-      site_lk = log(terma) * pattern_weights[n];
+      site_lk = log(terma) * site_weights[n];
       if (scale_factors) site_lk += scale_factors * log(CORAX_SCALE_THRESHOLD);
     }
     else
@@ -379,7 +379,7 @@ static double edge_loglikelihood_asc_bias_ii(corax_partition_t * partition,
   unsigned int  states        = partition->states;
   unsigned int  states_padded = partition->states_padded;
   unsigned int  scale_factors;
-  double *      pattern_weights = partition->fp_weights;
+  double *      site_weights = partition->fp_weights;
   double *      rate_weights    = partition->rate_weights;
 
   /* point clv, clvc, scalers and pattern weights to state sites */
@@ -388,7 +388,7 @@ static double edge_loglikelihood_asc_bias_ii(corax_partition_t * partition,
   unsigned int child_offset =
       child_sites * partition->rate_cats * partition->states_padded;
 
-  pattern_weights += partition->sites;
+  site_weights += partition->sites;
   clvp += parent_offset;
   clvc += child_offset;
   if (parent_scaler) parent_scaler += parent_sites;
@@ -424,11 +424,11 @@ static double edge_loglikelihood_asc_bias_ii(corax_partition_t * partition,
     scale_factors = (parent_scaler) ? parent_scaler[n] : 0;
     scale_factors += (child_scaler) ? child_scaler[n] : 0;
 
-    sum_w_inv += pattern_weights[n];
+    sum_w_inv += site_weights[n];
     if (asc_bias_type == CORAX_ATTRIB_AB_STAMATAKIS)
     {
       /* 2a. site_lk is the lnl weighted by the number of occurences */
-      site_lk = log(terma) * pattern_weights[n];
+      site_lk = log(terma) * site_weights[n];
       if (scale_factors) site_lk += scale_factors * log(CORAX_SCALE_THRESHOLD);
     }
     else

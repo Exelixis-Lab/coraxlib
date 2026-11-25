@@ -1617,7 +1617,7 @@ corax_core_likelihood_derivatives_avx(unsigned int         states,
                                       unsigned int         states_padded,
                                       unsigned int         rate_cats,
                                       unsigned int         ef_sites,
-                                      const double *       pattern_weights,
+                                      const double *       site_weights,
                                       const double *       rate_weights,
                                       const int *          invariant,
                                       const double *       prop_invar,
@@ -1853,10 +1853,10 @@ corax_core_likelihood_derivatives_avx(unsigned int         states,
 //      else
 
       {
-        __m256d v_patw = _mm256_setr_pd(pattern_weights[n - 3],
-                                        pattern_weights[n - 2],
-                                        pattern_weights[n - 1],
-                                        pattern_weights[n]);
+        __m256d v_patw = _mm256_setr_pd(site_weights[n - 3],
+                                        site_weights[n - 2],
+                                        site_weights[n - 1],
+                                        site_weights[n]);
 
         v_df  = _mm256_sub_pd(v_df, _mm256_mul_pd(v_deriv1, v_patw));
         v_ddf = _mm256_add_pd(v_ddf, _mm256_mul_pd(v_deriv2, v_patw));
@@ -1874,8 +1874,8 @@ corax_core_likelihood_derivatives_avx(unsigned int         states,
     n--;
     double deriv1 = (-site_lk[offset + 1] / site_lk[offset]);
     double deriv2 = (deriv1 * deriv1 - (site_lk[offset + 2] / site_lk[offset]));
-    *d_f += pattern_weights[n] * deriv1;
-    *dd_f += pattern_weights[n] * deriv2;
+    *d_f += site_weights[n] * deriv1;
+    *dd_f += site_weights[n] * deriv2;
   }
 
   assert(offset == 0 && n == ef_sites / 4 * 4);

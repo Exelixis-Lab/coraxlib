@@ -713,7 +713,7 @@ corax_core_likelihood_derivatives(unsigned int        states,
                                   unsigned int        parent_sites,
                                   unsigned int        child_ids,
                                   const int *         invariant,
-                                  const double *      pattern_weights,
+                                  const double *      site_weights,
                                   double              branch_length,
                                   const double *      prop_invar,
                                   double *const *     freqs,
@@ -798,7 +798,7 @@ corax_core_likelihood_derivatives(unsigned int        states,
                                            states_padded,
                                            rate_cats,
                                            ef_sites,
-                                           pattern_weights,
+                                           site_weights,
                                            rate_weights,
                                            invariant,
                                            prop_invar,
@@ -819,7 +819,7 @@ corax_core_likelihood_derivatives(unsigned int        states,
                                           states_padded,
                                           rate_cats,
                                           ef_sites,
-                                          pattern_weights,
+                                          site_weights,
                                           rate_weights,
                                           invariant,
                                           prop_invar,
@@ -853,8 +853,8 @@ corax_core_likelihood_derivatives(unsigned int        states,
       /* build derivatives */
       deriv1 = (-site_lk[1] / site_lk[0]);
       deriv2 = (deriv1 * deriv1 - (site_lk[2] / site_lk[0]));
-      *d_f += pattern_weights[n] * deriv1;
-      *dd_f += pattern_weights[n] * deriv2;
+      *d_f += site_weights[n] * deriv1;
+      *dd_f += site_weights[n] * deriv2;
     }
   }
 
@@ -897,7 +897,7 @@ corax_core_likelihood_derivatives(unsigned int        states,
         asc_Lk[1] += site_lk[1] * asc_scaling;
         asc_Lk[2] += site_lk[2] * asc_scaling;
 
-        sum_w_inv += pattern_weights[sites + n];
+        sum_w_inv += site_weights[sites + n];
       }
 
       switch (asc_bias_type)
@@ -906,13 +906,12 @@ corax_core_likelihood_derivatives(unsigned int        states,
        * flipped compared to RAxML ("+" for LEWIS and "-" for FELSENSTEIN) */
       case CORAX_ATTRIB_AB_LEWIS:
       {
-        // TODO: pattern_weight_sum should be stored somewhere!
-        double pattern_weight_sum = 0.0;
-        for (n = 0; n < ef_sites; ++n) pattern_weight_sum += pattern_weights[n];
+        double site_weight_sum = 0.0;
+        for (n = 0; n < ef_sites; ++n) site_weight_sum += site_weights[n];
 
         /* derivatives of log(1.0 - (sum Li(s) over states 's')) */
-        *d_f += pattern_weight_sum * (asc_Lk[1] / (asc_Lk[0] - 1.0));
-        *dd_f += pattern_weight_sum
+        *d_f += site_weight_sum * (asc_Lk[1] / (asc_Lk[0] - 1.0));
+        *dd_f += site_weight_sum
                  * (((asc_Lk[0] - 1.0) * asc_Lk[2] - asc_Lk[1] * asc_Lk[1])
                     / ((asc_Lk[0] - 1.0) * (asc_Lk[0] - 1.0)));
       }
