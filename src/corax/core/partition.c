@@ -769,7 +769,7 @@ CORAX_EXPORT corax_partition_t *
     return CORAX_FAILURE;
   }
 
-  /* site weights */
+  /* pattern weights (integer) */
   partition->pattern_weights =
       (unsigned int *)malloc(sites_alloc * sizeof(unsigned int));
   if (!partition->pattern_weights)
@@ -784,7 +784,7 @@ CORAX_EXPORT corax_partition_t *
   /* additional positions if asc_bias is set are initialized to zero */
   for (i = sites; i < sites_alloc; ++i) partition->pattern_weights[i] = 0;
 
-  /* site weights */
+  /* site weights (double) */
   partition->fp_weights =
       (double *)malloc(sites_alloc * sizeof(double));
   if (!partition->fp_weights)
@@ -796,6 +796,8 @@ CORAX_EXPORT corax_partition_t *
     return CORAX_FAILURE;
   }
   for (i = 0; i < partition->sites; ++i) partition->fp_weights[i] = 1.0;
+  /* additional positions if asc_bias is set are initialized to zero */
+  for (i = sites; i < sites_alloc; ++i) partition->fp_weights[i] = 0.0;
 
   /* scale_buffer */
   partition->scale_buffer =
@@ -1111,10 +1113,11 @@ CORAX_EXPORT void corax_set_pattern_weights(corax_partition_t * partition,
   partition->pattern_weight_sum = 0;
   for (i = 0; i < partition->sites; ++i)
     partition->pattern_weight_sum += pattern_weights[i];
-  if (!partition->fp_weights)
+  if (partition->fp_weights)
   {
-    partition->fp_weights = (double *)malloc(partition->sites * sizeof(double));
-    for (i = 0; i < partition->sites; ++i)
+    /* copy pattern_weights to fp_weights, incl. ASC bias per-state weights */
+    unsigned int sites_alloc = partition->sites + partition->asc_additional_sites;
+    for (i = 0; i < sites_alloc; ++i)
       partition->fp_weights[i] = (double)pattern_weights[i];
   }
 }
@@ -1233,6 +1236,13 @@ CORAX_EXPORT void corax_set_asc_state_weights(corax_partition_t * partition,
   memcpy(partition->pattern_weights + partition->sites,
          state_weights,
          sizeof(unsigned int) * partition->states);
+
+  if (partition->fp_weights)
+  {
+    /* copy ASC pattern_weights to fp_weights */
+    for (unsigned int i = 0; i < partition->states; ++i)
+      partition->fp_weights[partition->sites + i] = (double)state_weights[i];
+  }
 }
 
 CORAX_EXPORT void corax_fill_parent_scaler(unsigned int        scaler_size,
