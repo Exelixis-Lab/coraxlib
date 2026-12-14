@@ -680,7 +680,7 @@ static int sh_support(corax_treeinfo_t       *treeinfo,
         const unsigned int *new_wgt = bsrep_site_weights[i * treeinfo->partition_count + p];
         for (unsigned int s = 0; s < treeinfo->partitions[p]->sites; s++)
         {
-          double ratio = new_wgt[s] / old_wgt[s];
+          double ratio = ((double) new_wgt[s]) / (double) old_wgt[s];
           _LNL[0] += persite_lnl_0[p][s] * ratio;
           _LNL[1] += persite_lnl_1[p][s] * ratio;
           _LNL[2] += persite_lnl_2[p][s] * ratio;
